@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "data": {
+        "stall": {
+          "name": "",
+          "canteen": "",
+          "floor": "",
+          "number": "",
+          "tags": [],
+          "images": []
+        },
+        "dishes": [
+          {
+            "name": "",
+            "price": null,
+            "category": "",
+            "tags": [],
+            "images": [],
+            "portions": []
+          }
+        ]
+      }
+    }
+  ]
+}

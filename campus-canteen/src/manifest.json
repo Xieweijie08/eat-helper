@@ -1,0 +1,20 @@
+{
+  "name": "今天吃什么｜陕科大干饭助手",
+  "appid": "",
+  "description": "陕西科技大学食堂菜单、价格筛选与用餐推荐",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "compilerVersion": 3
+  },
+  "mp-weixin": {
+    "appid": "",
+    "usingComponents": true,
+    "mergeVirtualHostAttributes": true
+  },
+  "uniStatistics": { "enable": false },
+  "vueVersion": "3"
+}
