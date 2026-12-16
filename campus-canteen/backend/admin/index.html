@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="canteen-api-base" content="">
+  <title>今天吃什么｜陕科大干饭助手 · 管理后台</title>
+  <link rel="stylesheet" href="./admin.css">
+  <script type="module" src="./admin.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/"><span class="brand-mark">饭</span><span>今天吃什么 <small>陕科大干饭助手</small></span></a>
+    <nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span id="theme-label">夜间</span></button>
+      <a class="student-link" href="/">返回入口</a>
+      <button id="logout" class="logout-button" hidden>退出</button>
+    </nav>
+  </header>
+  <main>
+    <section id="login" class="login">
+      <div class="login-seal" aria-hidden="true">饭</div>
+      <h1>食堂管理后台</h1>
+      <p>使用本服务配置的管理密钥登录。</p>
+      <form id="login-form">
+        <label for="key">管理密钥</label>
+        <input id="key" type="password" autocomplete="off" placeholder="未设置密钥时可留空">
+        <button class="primary" type="submit">进入后台 <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="login-status" class="notice" role="status"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="overview" aria-label="食堂数据概览">
+        <article><span class="metric-icon">稿</span><span>待审核投稿</span><strong id="metric-pending">—</strong><small>照片与菜单资料</small></article>
+        <article><span class="metric-icon">评</span><span>评价与回复</span><strong id="metric-review-pending">—</strong><small>先审后发</small></article>
+        <article><span class="metric-icon">报</span><span>待处理举报</span><strong id="metric-reports">—</strong><small>社区内容申诉</small></article>
+        <article><span class="metric-icon">窗</span><span>窗口与合集</span><strong id="metric-stalls">—</strong><small id="metric-dishes">— 道菜品</small></article>
+        <article class="service-metric"><span>信息提取 API</span><strong id="metric-api" class="metric-text">检查中</strong><small id="metric-model">读取服务配置</small></article>
+        <article class="service-metric"><span>内容审核 API</span><strong id="metric-moderation" class="metric-text">检查中</strong><small id="metric-moderation-model">读取服务配置</small></article>
+      </div>
+
+      <div class="admin-layout">
+        <nav class="admin-views" aria-label="后台功能">
+          <button id="open-reviews" aria-pressed="true"><span class="nav-number">01</span><span>投稿审核</span><small>照片、菜品与窗口</small></button>
+          <button id="open-community" aria-pressed="false"><span class="nav-number">02</span><span>评价与回复</span><small>学生内容先审后发</small></button>
+          <button id="open-policy" aria-pressed="false"><span class="nav-number">03</span><span>审核策略</span><small>AI 辅助与人工复审</small></button>
+          <button id="open-import" aria-pressed="false"><span class="nav-number">04</span><span>数据导入</span><small>图片识别与 JSON</small></button>
+          <button id="open-locations" aria-pressed="false"><span class="nav-number">05</span><span>食堂与楼层</span><small>导入位置与窗口归属</small></button>
+          <button id="open-reports" aria-pressed="false"><span class="nav-number">06</span><span>评价举报</span><small>举报核实与处理</small></button>
+          <button id="open-settings" aria-pressed="false"><span class="nav-number">07</span><span>API 接入</span><small>双服务与协议管理</small></button>
+        </nav>
+
+        <div class="admin-content">
+          <div id="reviews-view" class="view-panel">
+            <div class="page-heading"><div><p class="eyebrow">审核队列</p><h1>投稿审核</h1><p>照片和菜单资料通过审核后，才会出现在学生端。</p></div><button id="refresh">刷新队列</button></div>
+            <div class="status-tabs" aria-label="审核状态"><button data-status="pending" aria-pressed="true">待审核 <span>0</span></button><button data-status="approved" aria-pressed="false">已通过 <span>0</span></button><button data-status="rejected" aria-pressed="false">已退回 <span>0</span></button></div>
+            <p id="queue-message" role="status" class="notice"></p><div id="queue" class="queue"></div>
+          </div>
+
+          <div id="community-view" class="view-panel" hidden>
+            <div class="page-heading"><div><p class="eyebrow">社区内容</p><h1>评价与回复</h1><p>新评价、修改后的评价和每条回复均需审核；作者可在自己的设备查看进度。</p></div><button id="refresh-community">刷新内容</button></div>
+            <div class="status-tabs" aria-label="评价审核状态"><button data-community-state="pending" aria-pressed="true">待审核 <span id="community-pending-count">0</span></button><button data-community-state="approved" aria-pressed="false">已通过 <span id="community-approved-count">0</span></button><button data-community-state="rejected" aria-pressed="false">已退回 <span id="community-rejected-count">0</span></button></div>
+            <p id="community-message" class="notice" role="status"></p><div id="community-queue" class="queue"></div>
+          </div>
+
+          <div id="policy-view" class="view-panel" hidden>
+            <div class="page-heading"><div><p class="eyebrow">发布规则</p><h1>审核策略</h1><p>所有学生发布内容始终先进入审核中心。以下开关只决定 AI 如何协助、是否仍需人工确认。</p></div><span class="state-badge" data-state="ready">全量送审已启用</span></div>
+            <form id="policy-form" class="policy-card">
+              <div class="policy-intro"><span class="policy-orbit" aria-hidden="true">AI</span><div><h2>安全优先，效率其次</h2><p>AI 建议与最终发布状态分开保存。接口失败、结论不确定或高风险内容都不会自动公开。</p></div></div>
+              <label class="policy-option" for="policy-ai"><span><strong>AI 辅助审核</strong><small>新照片、资料、评价和回复进入队列后，自动调用审核 API 生成建议。</small></span><input id="policy-ai" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+              <label class="policy-option" for="policy-manual"><span><strong>必须人工复审</strong><small>管理员确认通过后才公开。建议保持开启，适合正式校园环境。</small></span><input id="policy-manual" type="checkbox" role="switch" checked><i aria-hidden="true"></i></label>
+              <label class="policy-option" for="policy-auto"><span><strong>低风险自动发布</strong><small>仅在关闭人工复审后可用；AI 明确判定可公开且风险为低时才自动通过。</small></span><input id="policy-auto" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+              <div class="policy-note"><strong>不可绕过的保护</strong><p>AI 的退回建议仍需人工确认；服务未配置、超时或返回异常时，内容保持待审核。修改开关不会回溯改变历史审核结果。</p></div>
+              <div class="settings-actions"><button class="primary" type="submit">保存审核策略</button><span id="policy-api-hint" class="form-meta"></span></div>
+              <p id="policy-feedback" class="notice" role="status"></p>
+            </form>
+          </div>
+
+          <div id="import-view" class="view-panel" hidden>
+            <div class="page-heading"><div><p class="eyebrow">图片与菜单</p><h1>数据导入</h1><p>识别菜单照片或上传标准 JSON 文件，核对后整批送审。</p></div><button id="open-locations-from-import" type="button">管理食堂与楼层</button></div>
+            <div class="import-layout">
+              <fieldset id="import-source-controls" class="import-source-controls">
+                <legend>导入资料</legend><label for="import-hint">归属窗口提示（选填）</label><select id="import-hint"><option value="">自动识别或稍后选择</option></select>
+                <section id="photo-source" class="source-panel" aria-labelledby="photo-source-heading">
+                  <h2 id="photo-source-heading">菜单与窗口照片</h2><p class="form-meta">支持 ZIP 批量解压或多选图片，可分多次添加并逐张识别；每张不超过 5 MB。</p>
+                  <label class="upload-field" for="import-photos"><strong>选择 ZIP 或图片（可多选）</strong><span>支持 JPG、JPEG、PNG、WebP、GIF、BMP、AVIF；图片会发送给已配置的信息提取 API</span><input id="import-photos" type="file" accept=".zip,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,application/zip" multiple></label>
+                  <p id="vision-status" class="form-meta" role="status"></p><button id="open-api-from-import" class="text-button" type="button">配置信息提取 API</button><button id="run-recognition" class="primary" type="button">识别所选图片</button><div id="import-files" class="import-files"></div>
+                </section>
+                <section class="source-panel" aria-labelledby="json-source-heading">
+                  <h2 id="json-source-heading">标准菜单文件</h2>
+                  <label class="upload-field" for="import-json"><strong>上传 JSON、图片 ZIP 或多选图片</strong><span>可一次选择 JSON＋ZIP，也可单独选择多张图片；ZIP 内也可包含 manifest.json</span><input id="import-json" type="file" accept=".json,.zip,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,application/json,application/zip,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple></label>
+                  <section class="bundle-panel" aria-labelledby="bundle-heading"><div class="bundle-heading"><strong id="bundle-heading">图片对应</strong><button id="clear-bundle" class="text-button" type="button" hidden>清除图片</button></div><p id="bundle-status" class="form-meta" role="status"></p><div id="bundle-assets" class="bundle-assets"></div></section>
+                </section><a class="form-meta" href="./menu-import.template.json" download>下载空白 JSON 模板</a>
+              </fieldset>
+              <section class="import-editor" aria-labelledby="import-editor-heading"><div class="editor-heading"><div><h2 id="import-editor-heading">核对窗口和菜品</h2><p id="import-summary" class="form-meta"></p></div><button id="add-import-group" type="button">手动添加窗口组</button></div><fieldset id="import-edit-controls"><div id="import-groups" class="import-groups"></div></fieldset><div id="import-empty" class="import-empty"><strong>待核对资料会显示在这里</strong><p>可先识别照片、导入 JSON，或手动添加窗口。所有内容送审后仍需管理员发布。</p></div><div class="import-footer"><div class="import-progress" data-state="ready"><div class="progress-label"><label for="import-progress">导入进度</label><span id="import-progress-label">等待上传</span></div><progress id="import-progress" max="100" value="0">0%</progress></div><p id="import-feedback" class="notice" role="status" aria-live="polite"></p><button id="queue-import" class="primary" type="button">整批提交审核</button></div></section>
+            </div>
+          </div>
+
+          <div id="locations-view" class="view-panel" hidden>
+            <div class="page-heading"><div><p class="eyebrow">位置配置</p><h1>食堂与楼层</h1><p>维护导入时可选择的食堂和楼层。改名会同步更新已发布窗口，仍有窗口的位置不能删除。</p></div><button id="refresh-locations" type="button">刷新配置</button></div>
+            <form id="locations-form">
+              <div id="location-list" class="location-list"></div>
+              <div class="location-actions"><button id="add-location" type="button">＋ 添加食堂</button><button class="primary" type="submit">保存食堂与楼层</button></div>
+              <p id="location-feedback" class="notice" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <div id="reports-view" class="view-panel" hidden>
+            <div class="page-heading"><div><p class="eyebrow">举报处理</p><h1>评价举报</h1><p>查看举报上下文，忽略不实举报或隐藏违规评价。</p></div><button id="refresh-reports">刷新举报</button></div>
+            <div class="status-tabs" aria-label="举报状态"><button data-report-state="pending" aria-pressed="true">待处理 <span id="report-count">0</span></button><button data-report-state="done" aria-pressed="false">已处理</button></div>
+            <p id="report-message" class="notice" role="status"></p><div id="report-queue" class="queue"></div>
+          </div>
+
+          <div id="settings-view" class="view-panel" hidden>
+            <div class="page-heading"><div><p class="eyebrow">服务配置</p><h1>API 接入</h1><p>信息提取与内容审核独立配置、独立密钥、独立测试，可使用不同服务商。</p></div></div>
+            <div class="service-tabs" aria-label="API 类型"><button id="show-vision-settings" data-service-tab="vision" aria-pressed="true"><strong>信息提取 API</strong><small>菜单照片 → 窗口、菜价和标签</small></button><button id="show-moderation-settings" data-service-tab="moderation" aria-pressed="false"><strong>内容审核 API</strong><small>学生内容 → 风险与审核建议</small></button></div>
+            <section id="vision-settings-panel" class="service-panel" data-service-panel="vision">
+              <div class="service-heading"><div><span class="service-index">01 / 图片识别</span><h2>信息提取服务</h2><p>模型必须支持图片输入；审核服务可使用纯文本或多模态模型。</p></div><span id="vision-api-badge" class="state-badge">检查中</span></div>
+              <form id="vision-form" class="settings-card" data-service-form="vision"></form>
+            </section>
+            <section id="moderation-settings-panel" class="service-panel" data-service-panel="moderation" hidden>
+              <div class="service-heading"><div><span class="service-index">02 / 内容审核</span><h2>内容审核服务</h2><p>为照片、资料、评价和回复生成辅助结论，不与信息提取共用密钥。</p></div><span id="moderation-api-badge" class="state-badge">检查中</span></div>
+              <form id="moderation-form" class="settings-card" data-service-form="moderation"></form>
+            </section>
+            <aside class="protocol-help"><h2>协议说明</h2><div><span><strong>OpenAI Chat</strong><small>/chat/completions，兼容服务最广泛</small></span><span><strong>OpenAI Responses</strong><small>/responses，适用于新 Responses API</small></span><span><strong>Anthropic</strong><small>/messages，使用 x-api-key</small></span><span><strong>Gemini</strong><small>原生 generateContent 与模型列表</small></span></div><p>“自动获取模型”会请求对应协议的模型列表；若服务商不开放该接口，仍可从推荐列表选择或手动输入模型 ID。密钥只保存在服务端，不会回显。</p></aside>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
